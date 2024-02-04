@@ -27,10 +27,8 @@ game_state_t *create_default_state() {
   game_state_t *initial_state = (game_state_t*)malloc(sizeof(game_state_t));
   initial_state->num_rows = 18;
   initial_state->board = (char**)malloc(sizeof(char*) * 18);
-  for (int i =0; i<18; i++){
-
-    (initial_state->board)[i] = (char*)malloc(sizeof(char) * 20);}
   for(int i = 0; i<18; i++){
+      initial_state->board[i] = (char*)malloc(sizeof(char) * 20);
       if(i==0 || i==17){
           strcpy(initial_state->board[i], "####################");
       }
