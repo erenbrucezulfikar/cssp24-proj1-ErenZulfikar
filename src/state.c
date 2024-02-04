@@ -29,21 +29,22 @@ game_state_t *create_default_state() {
   initial_state->board = (char**)malloc(sizeof(char*) * 18);
   for (int i =0; i<18; i++){
 
-    (initial_state->board)[i] = (char*)malloc(sizeof(char) * 21);}
+    (initial_state->board)[i] = (char*)malloc(sizeof(char) * 20);}
   for(int i = 0; i<18; i++){
       if(i==0 || i==17){
-          initial_state->board[i] = "\n####################\0";
+          strcpy(initial_state->board[i], "####################");
       }
-      if(i==2){
-          initial_state->board[i] = "\n# d>D    *         #\0";}
+      else if(i==2){
+          strcpy(initial_state->board[i], "# d>D    *         #");}
       else{
-          initial_state->board[i] = "\n#                  #\0";}}
+          strcpy(initial_state->board[i], "#                  #");}}
   initial_state->num_snakes = 1;
   initial_state->snakes = (snake_t*)malloc(sizeof(snake_t));
   initial_state->snakes->tail_row = 2;
-  initial_state->snakes->tail_col = 4;
+  initial_state->snakes->tail_col = 2;
   initial_state->snakes->head_row = 2;
-  initial_state->snakes->head_col = 4; 
+  initial_state->snakes->head_col = 4;
+  initial_state->snakes->live = true;
   return initial_state;
 }
 
@@ -52,8 +53,8 @@ void free_state(game_state_t *state) {
   // TODO: Implement this function.
   for(int i = 0; i<state->num_rows; i++){
       free(state->board[i]);}
-  for(int i = 0; i<state->num_snakes; i++){
-      free(state->snakes[i]);}
+  //for(int i = 0; i<state->num_snakes; i++){
+      //free(state->snakes[i]);}
   free(state->board);
   free(state->snakes);
   free(state);
