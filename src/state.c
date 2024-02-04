@@ -64,7 +64,8 @@ void free_state(game_state_t *state) {
 void print_board(game_state_t *state, FILE *fp) {
   // TODO: Implement this function.
   for(int i = 0; i<state->num_rows; i++){
-   fprintf(fp, "%s", state->board[i]);}
+   fprintf(fp, "%s", state->board[i]);
+   fprintf(fp, "\n");}
   return;
 }
 
