@@ -23,26 +23,8 @@ static void update_head(game_state_t *state, unsigned int snum);
 
 /* Task 1 */
 game_state_t *create_default_state() {
-  printf("hi");
-  game_state_t *initial_state = (game_state_t*)malloc(sizeof(game_state_t));
-  initial_state->num_rows = 18;
-  initial_state->board = (char**)malloc(sizeof(char*) * 18);
-  for(int i = 0; i<18; i++){
-      if(i==0 || i==17){
-          initial_state->board[i] = "####################";
-      }
-      if(i==2){
-          initial_state->board[i] = "# d>D    *         #";}
-      else{
-          initial_state->board[i] = "#                  #";}}
-  printf("hi");
-  initial_state->num_snakes = 1;
-  initial_state->snakes = (snake_t*)malloc(sizeof(snake_t));
-  initial_state->snakes->tail_row = 2;
-  initial_state->snakes->tail_col = 4;
-  initial_state->snakes->head_row = 2;
-  initial_state->snakes->head_col = 4; 
-  return initial_state;
+  // TODO: Implement this function.
+  return NULL;
 }
 
 /* Task 2 */
