@@ -38,11 +38,11 @@ game_state_t *create_default_state() {
           strcpy(initial_state->board[i], "#                  #");}}
   initial_state->num_snakes = 1;
   initial_state->snakes = (snake_t*)malloc(sizeof(snake_t));
-  initial_state->snakes->tail_row = 2;
-  initial_state->snakes->tail_col = 2;
-  initial_state->snakes->head_row = 2;
-  initial_state->snakes->head_col = 4;
-  initial_state->snakes->live = true;
+  initial_state->snakes[0].tail_row = 2;
+  initial_state->snakes[0].tail_col = 2;
+  initial_state->snakes[0].head_row = 2;
+  initial_state->snakes[0].head_col = 4;
+  initial_state->snakes[0].live = true;
   return initial_state;
 }
 
@@ -196,7 +196,12 @@ static unsigned int get_next_col(unsigned int cur_col, char c) {
 */
 static char next_square(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
-  return '?';
+  unsigned int current_column = state->snakes[snum].head_col;
+  unsigned int current_row = state->snakes[snum].head_row; 
+  char head_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, head_char);
+  unsigned int new_row = get_next_row(current_row, head_char);
+  return get_board_at(state, new_row, new_col);
 }
 
 /*
@@ -212,6 +217,13 @@ static char next_square(game_state_t *state, unsigned int snum) {
 */
 static void update_head(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].head_col;
+  unsigned int current_row = state->snakes[snum].head_row;
+  char head_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, head_char);
+  unsigned int new_row = get_next_row(current_row, head_char); 
+  set_board_at(state, new_col, new_row, head_char);
+  set_board_at(state, current_column, current_row, head_to_body(head_char));
   return;
 }
 
