@@ -222,8 +222,10 @@ static void update_head(game_state_t *state, unsigned int snum) {
   char head_char = get_board_at(state, current_row, current_column);
   unsigned int new_col = get_next_col(current_column, head_char);
   unsigned int new_row = get_next_row(current_row, head_char); 
-  set_board_at(state, new_col, new_row, head_char);
-  set_board_at(state, current_column, current_row, head_to_body(head_char));
+  set_board_at(state, new_row, new_col, head_char);
+  set_board_at(state, current_row, current_column, head_to_body(head_char));
+  state->snakes[snum].head_col = new_col;
+  state->snakes[snum].head_row = new_row;
   return;
 }
 
@@ -239,12 +241,42 @@ static void update_head(game_state_t *state, unsigned int snum) {
 */
 static void update_tail(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].tail_col;
+  unsigned int current_row = state->snakes[snum].tail_row;
+  char tail_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, tail_char);
+  unsigned int new_row = get_next_row(current_row, tail_char);
+  char body_char = get_board_at(state, new_row, new_col);
+  set_board_at(state, new_row, new_col, body_to_tail(body_char));
+  set_board_at(state, current_row, current_column, ' ');
+  state->snakes[snum].tail_col = new_col;
+  state->snakes[snum].tail_row = new_row;
   return;
 }
 
 /* Task 4.5 */
 void update_state(game_state_t *state, int (*add_food)(game_state_t *state)) {
   // TODO: Implement this function.
+  for (unsigned int i=0; i<state->num_snakes; i++){
+      //should only update live snakes ??? come back to this 
+      if (state->snakes[i].live == true){
+          unsigned int current_column = state->snakes[i].head_col;
+          unsigned int current_row = state->snakes[i].head_row;
+          char next_sq = next_square(state, i);
+          if (next_sq == '*'){
+              update_head(state, i);
+              add_food(state);}
+          else if (next_sq == '#'){
+              state->snakes[i].live = false;
+              set_board_at(state, current_row, current_column, 'x');}
+          else if (is_snake(next_sq)){
+              state->snakes[i].live = false;
+              set_board_at(state, current_row, current_column, 'x');}
+          else{
+              update_head(state, i);
+              update_tail(state, i);
+          }}}
+
   return;
 }
 
