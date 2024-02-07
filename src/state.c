@@ -112,7 +112,7 @@ static bool is_tail(char c) {
   Returns false otherwise.
 */
 static bool is_head(char c) {
-  if (c == 'W'|| c == 'A' || c == 'S' || c == 'D'){
+  if (c == 'W'|| c == 'A' || c == 'S' || c == 'D'||c =='x'){
       return true;}
   return false;
 }
@@ -122,7 +122,7 @@ static bool is_head(char c) {
   The snake consists of these characters: "wasd^<v>WASDx"
 */
 static bool is_snake(char c) {
-  if (is_head(c) || is_tail(c) || c=='^' || c=='<' || c=='v' || c=='>' || c == 'x'){
+  if (is_head(c) || is_tail(c) || c=='^' || c=='<' || c=='v' || c=='>'){
       return true;}
   return false;
 }
@@ -292,7 +292,7 @@ char *read_line(FILE *fp) {
       free(space);
       return NULL;}
   size_t len = strlen(space);
-  space = (char*)realloc(space, (len+1) * sizeof(char));
+  space = (char*)realloc(space,(len+1));
   return space;
 }
 
