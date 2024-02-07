@@ -98,11 +98,22 @@ bool test_is_vowel() {
 
 bool test_is_tail() {
   // TODO: Implement this function.
+  char *tails = "wasd";
+  char *nontails = "#WASDx^<v>* ";  
+  for(int i = 0; i<strlen(tails), i++){
+      if(!(is_tail(tails[i]))){
+          return false;}
+  }
+  for(int i = 0; i<strlen(nontails), i++){
+      if(is_tail(nontails[i])){
+          return false;}
   return true;
 }
 
 bool test_is_head() {
   // TODO: Implement this function.
+  char *heads = "WASDx";
+  char *
   return true;
 }
 

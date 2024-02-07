@@ -140,7 +140,9 @@ static char body_to_tail(char c) {
       return 'a';}
   else if (c=='v'){
       return 's';}
-  return 'd';
+  else if (c=='>'){
+      return'd';}
+  return '?';
 }
 
 /*
@@ -156,7 +158,9 @@ static char head_to_body(char c) {
       return '<';}
   else if (c=='S'){
       return 'v';}
-  return '>';
+  else if (c=='D'){
+      return '>';}
+  return '?';
 }
 
 /*
@@ -283,13 +287,32 @@ void update_state(game_state_t *state, int (*add_food)(game_state_t *state)) {
 /* Task 5.1 */
 char *read_line(FILE *fp) {
   // TODO: Implement this function.
-  return NULL;
+  char* space = malloc(999 * sizeof(char));
+  if (fgets(space, 999, fp) == NULL){
+      return NULL;}
+  size_t len = strlen(space);
+  char* length = realloc(space, (len+1));
+  return length;
 }
 
 /* Task 5.2 */
 game_state_t *load_board(FILE *fp) {
   // TODO: Implement this function.
-  return NULL;
+  if(!fp){
+      return NULL;}
+  game_state_t* state = malloc(sizeof(game_state_t));
+  state->num_snakes = 0;
+  state->num_rows = 0;
+  state->snakes = NULL;
+  char* line;
+  while((line = read_line(fp)) != NULL){
+      state->board = realloc(state->board, (state->num_rows + 1) * sizeof(char*));
+      state->board[state->num_rows] = malloc(strlen(line) +1);
+      strcpy(state->board[state->num_rows], line);
+      state->num_rows++;
+      free(line);}
+  fclose(fp);
+  return state;
 }
 
 /*
@@ -302,11 +325,40 @@ game_state_t *load_board(FILE *fp) {
 */
 static void find_head(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].tail_col;
+  unsigned int current_row = state->snakes[snum].tail_row;
+  char curr_char = get_board_at(state, current_row, current_column);
+  char next_char = get_board_at(state, get_next_row(current_row, curr_char), get_next_col(current_column, curr_char));
+  // this doesn't work if snake is length 1 but i think it has to be 3 
+  while(!is_head(next_char)){
+    current_column = get_next_col(current_column, next_char);
+    current_row = get_next_row(current_row, next_char);
+    next_char = get_board_at(state, current_row, current_column);        
+  }
+  state->snakes[snum].head_col = current_column;
+  state->snakes[snum].head_row = current_row;
   return;
 }
 
 /* Task 6.2 */
 game_state_t *initialize_snakes(game_state_t *state) {
   // TODO: Implement this function.
-  return NULL;
+  unsigned int snake_count = 0;
+  state->snakes = (snake_t*)malloc(sizeof(snake_t));
+  for (unsigned int i = 0; i < state->num_rows; i++){
+      unsigned int j = 0;
+      while(get_board_at(state, i, j) != '\0'){
+        char curr = get_board_at(state, i, j);
+        if(is_tail(curr)){
+          snake_count++;
+          state->snakes = (snake_t*)realloc(state->snakes, sizeof(snake_t) * snake_count);
+          state->snakes[state->num_snakes -1].tail_col = j;
+          state->snakes[state->num_snakes-1].tail_row = i;
+          state->snakes[state->num_snakes-1].live = true;}
+        j++;}}
+  for(unsigned int i=0; i<snake_count; i++){
+      find_head(state, i);
+  }
+  state->num_snakes = snake_count;
+  return state;
 }
