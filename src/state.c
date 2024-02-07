@@ -312,11 +312,7 @@ game_state_t *load_board(FILE *fp) {
       state->board[state->num_rows] = malloc(strlen(line)+1);
       strcpy(state->board[state->num_rows], line);
       state->num_rows++;
-      free(line);
-      }
-
-  /*fclose(fp);*/
-  
+      free(line);}
   return state;
 }
 
