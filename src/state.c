@@ -23,19 +23,49 @@ static void update_head(game_state_t *state, unsigned int snum);
 
 /* Task 1 */
 game_state_t *create_default_state() {
-  // TODO: Implement this function.
-  return NULL;
+
+  game_state_t *initial_state = (game_state_t*)malloc(sizeof(game_state_t));
+  initial_state->num_rows = 18;
+  initial_state->board = (char**)malloc(sizeof(char*) * 18);
+  for(int i = 0; i<18; i++){
+      initial_state->board[i] = (char*)malloc(sizeof(char) * 21);
+      if(i==0 || i==17){
+          strcpy(initial_state->board[i], "####################");
+      }
+      else if(i==2){
+          strcpy(initial_state->board[i], "# d>D    *         #");}
+      else{
+          strcpy(initial_state->board[i], "#                  #");}}
+  initial_state->num_snakes = 1;
+  initial_state->snakes = (snake_t*)malloc(sizeof(snake_t));
+  initial_state->snakes[0].tail_row = 2;
+  initial_state->snakes[0].tail_col = 2;
+  initial_state->snakes[0].head_row = 2;
+  initial_state->snakes[0].head_col = 4;
+  initial_state->snakes[0].live = true;
+  return initial_state;
 }
 
 /* Task 2 */
 void free_state(game_state_t *state) {
   // TODO: Implement this function.
+  for(int i = 0; i<state->num_rows; i++){
+      free(state->board[i]);}
+  //for(int i = 0; i<state->num_snakes; i++){
+      //free(state->snakes[i]);}
+  free(state->board);
+  free(state->snakes);
+  free(state);
+  
   return;
 }
 
 /* Task 3 */
 void print_board(game_state_t *state, FILE *fp) {
   // TODO: Implement this function.
+  for(int i = 0; i<state->num_rows; i++){
+   fprintf(fp, "%s", state->board[i]);
+   fprintf(fp, "\n");}
   return;
 }
 
@@ -71,8 +101,9 @@ static void set_board_at(game_state_t *state, unsigned int row, unsigned int col
   Returns false otherwise.
 */
 static bool is_tail(char c) {
-  // TODO: Implement this function.
-  return true;
+  if (c=='w' || c=='a' || c=='s'||c=='d'){
+      return true;}
+  return false;
 }
 
 /*
@@ -81,8 +112,9 @@ static bool is_tail(char c) {
   Returns false otherwise.
 */
 static bool is_head(char c) {
-  // TODO: Implement this function.
-  return true;
+  if (c == 'W'|| c == 'A' || c == 'S' || c == 'D'){
+      return true;}
+  return false;
 }
 
 /*
@@ -90,8 +122,9 @@ static bool is_head(char c) {
   The snake consists of these characters: "wasd^<v>WASDx"
 */
 static bool is_snake(char c) {
-  // TODO: Implement this function.
-  return true;
+  if (is_head(c) || is_tail(c) || c=='^' || c=='<' || c=='v' || c=='>' || c == 'x'){
+      return true;}
+  return false;
 }
 
 /*
@@ -101,6 +134,14 @@ static bool is_snake(char c) {
 */
 static char body_to_tail(char c) {
   // TODO: Implement this function.
+  if (c == '^'){
+      return 'w';}
+  else if (c=='<'){
+      return 'a';}
+  else if (c=='v'){
+      return 's';}
+  else if (c=='>'){
+      return'd';}
   return '?';
 }
 
@@ -111,6 +152,14 @@ static char body_to_tail(char c) {
 */
 static char head_to_body(char c) {
   // TODO: Implement this function.
+  if (c == 'W'){
+      return '^';}
+  else if (c=='A'){
+      return '<';}
+  else if (c=='S'){
+      return 'v';}
+  else if (c=='D'){
+      return '>';}
   return '?';
 }
 
@@ -121,6 +170,10 @@ static char head_to_body(char c) {
 */
 static unsigned int get_next_row(unsigned int cur_row, char c) {
   // TODO: Implement this function.
+  if (c=='v' || c=='s' || c=='S'){
+      return cur_row + 1;}
+  else if (c=='^' || c=='w' || c=='W'){
+      return cur_row - 1;}
   return cur_row;
 }
 
@@ -131,6 +184,10 @@ static unsigned int get_next_row(unsigned int cur_row, char c) {
 */
 static unsigned int get_next_col(unsigned int cur_col, char c) {
   // TODO: Implement this function.
+  if(c=='>' || c=='d' || c=='D'){
+      return cur_col + 1;}
+  else if (c=='<' || c=='a' || c=='A'){
+      return cur_col - 1;}
   return cur_col;
 }
 
@@ -143,7 +200,12 @@ static unsigned int get_next_col(unsigned int cur_col, char c) {
 */
 static char next_square(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
-  return '?';
+  unsigned int current_column = state->snakes[snum].head_col;
+  unsigned int current_row = state->snakes[snum].head_row; 
+  char head_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, head_char);
+  unsigned int new_row = get_next_row(current_row, head_char);
+  return get_board_at(state, new_row, new_col);
 }
 
 /*
@@ -159,6 +221,15 @@ static char next_square(game_state_t *state, unsigned int snum) {
 */
 static void update_head(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].head_col;
+  unsigned int current_row = state->snakes[snum].head_row;
+  char head_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, head_char);
+  unsigned int new_row = get_next_row(current_row, head_char); 
+  set_board_at(state, new_row, new_col, head_char);
+  set_board_at(state, current_row, current_column, head_to_body(head_char));
+  state->snakes[snum].head_col = new_col;
+  state->snakes[snum].head_row = new_row;
   return;
 }
 
@@ -174,25 +245,79 @@ static void update_head(game_state_t *state, unsigned int snum) {
 */
 static void update_tail(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].tail_col;
+  unsigned int current_row = state->snakes[snum].tail_row;
+  char tail_char = get_board_at(state, current_row, current_column);
+  unsigned int new_col = get_next_col(current_column, tail_char);
+  unsigned int new_row = get_next_row(current_row, tail_char);
+  char body_char = get_board_at(state, new_row, new_col);
+  set_board_at(state, new_row, new_col, body_to_tail(body_char));
+  set_board_at(state, current_row, current_column, ' ');
+  state->snakes[snum].tail_col = new_col;
+  state->snakes[snum].tail_row = new_row;
   return;
 }
 
 /* Task 4.5 */
 void update_state(game_state_t *state, int (*add_food)(game_state_t *state)) {
   // TODO: Implement this function.
+  for (unsigned int i=0; i<state->num_snakes; i++){
+      //should only update live snakes ??? come back to this 
+      if (state->snakes[i].live == true){
+          unsigned int current_column = state->snakes[i].head_col;
+          unsigned int current_row = state->snakes[i].head_row;
+          char next_sq = next_square(state, i);
+          if (next_sq == '*'){
+              update_head(state, i);
+              add_food(state);}
+          else if (next_sq == '#'){
+              state->snakes[i].live = false;
+              set_board_at(state, current_row, current_column, 'x');}
+          else if (is_snake(next_sq)){
+              state->snakes[i].live = false;
+              set_board_at(state, current_row, current_column, 'x');}
+          else{
+              update_head(state, i);
+              update_tail(state, i);
+          }}}
+
   return;
 }
 
 /* Task 5.1 */
 char *read_line(FILE *fp) {
   // TODO: Implement this function.
-  return NULL;
+  char* space = malloc(999 * sizeof(char));
+  if (fgets(space, 999, fp) == NULL){
+      return NULL;}
+  size_t len = strlen(space);
+  char* length = realloc(space, (len+1));
+  return space;
 }
 
 /* Task 5.2 */
 game_state_t *load_board(FILE *fp) {
   // TODO: Implement this function.
-  return NULL;
+  if(!fp){
+      return NULL;}
+  game_state_t* state = malloc(sizeof(game_state_t));
+  state->board = NULL;
+  state->num_snakes = 0;
+  state->num_rows = 0;
+  state->snakes = NULL;
+  char* line;
+  while((line = read_line(fp)) != NULL){
+      line[strlen(line) - 1] = '\0';
+      state->board = realloc(state->board, (state->num_rows + 1) * sizeof(char*));
+      state->board[state->num_rows] = malloc(strlen(line)+1);
+      strcpy(state->board[state->num_rows], line);
+      state->num_rows++;
+      free(line);
+      }
+
+  /*fclose(fp);*/
+  
+  return state;
 }
 
 /*
@@ -205,11 +330,40 @@ game_state_t *load_board(FILE *fp) {
 */
 static void find_head(game_state_t *state, unsigned int snum) {
   // TODO: Implement this function.
+  unsigned int current_column = state->snakes[snum].tail_col;
+  unsigned int current_row = state->snakes[snum].tail_row;
+  char curr_char = get_board_at(state, current_row, current_column);
+  char next_char = get_board_at(state, get_next_row(current_row, curr_char), get_next_col(current_column, curr_char));
+  // this doesn't work if snake is length 1 but i think it has to be 3 
+  while(!is_head(next_char)){
+    current_column = get_next_col(current_column, next_char);
+    current_row = get_next_row(current_row, next_char);
+    next_char = get_board_at(state, current_row, current_column);        
+  }
+  state->snakes[snum].head_col = current_column;
+  state->snakes[snum].head_row = current_row;
   return;
 }
 
 /* Task 6.2 */
 game_state_t *initialize_snakes(game_state_t *state) {
   // TODO: Implement this function.
-  return NULL;
+  unsigned int snake_count = 0;
+  state->snakes = (snake_t*)malloc(sizeof(snake_t));
+  for (unsigned int i = 0; i < state->num_rows; i++){
+      unsigned int j = 0;
+      while(get_board_at(state, i, j) != '\0'){
+        char curr = get_board_at(state, i, j);
+        if(is_tail(curr)){
+          snake_count++;
+          state->snakes = (snake_t*)realloc(state->snakes, sizeof(snake_t) * snake_count);
+          state->snakes[state->num_snakes -1].tail_col = j;
+          state->snakes[state->num_snakes-1].tail_row = i;
+          state->snakes[state->num_snakes-1].live = true;}
+        j++;}}
+  for(unsigned int i=0; i<snake_count; i++){
+      find_head(state, i);
+  }
+  state->num_snakes = snake_count;
+  return state;
 }
