@@ -306,11 +306,11 @@ game_state_t *load_board(FILE *fp) {
   state->snakes = NULL;
   char* line;
   while((line = read_line(fp)) != NULL){
+      //line[strlen(line) - 1] = '\0';
       state->board = realloc(state->board, (state->num_rows + 1) * sizeof(char*));
-      state->board[state->num_rows] = malloc(strlen(line) +1);
+      state->board[state->num_rows] = malloc(strlen(line));
       strcpy(state->board[state->num_rows], line);
-      state->num_rows++;
-      free(line);}
+      state->num_rows++;}
   fclose(fp);
   return state;
 }
