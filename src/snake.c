@@ -47,15 +47,15 @@ int main(int argc, char *argv[]) {
     // TODO: If the file doesn't exist, return -1
     // TODO: Then call initialize_snakes on the state you made
     if(fopen(in_filename, "rb")){
-        state = load_board(in_filename);
-        initialize_snakes(state);
+        state = load_board(fopen(in_filename, "rb"));
+        initialize_snakes(state);}
     else{
         return -1;}
 
   } else if (io_stdin) {
     // TODO: Load the board from stdin
     // TODO: Then call initialize_snakes on the state you made
-    state = load_board(io_stdin);
+    state = load_board(stdin);
     initialize_snakes(state);
   } else {
     // TODO: Create default state

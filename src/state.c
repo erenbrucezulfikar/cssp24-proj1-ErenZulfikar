@@ -301,16 +301,18 @@ game_state_t *load_board(FILE *fp) {
   if(!fp){
       return NULL;}
   game_state_t* state = malloc(sizeof(game_state_t));
+  state->board = NULL;
   state->num_snakes = 0;
   state->num_rows = 0;
   state->snakes = NULL;
   char* line;
   while((line = read_line(fp)) != NULL){
-      //line[strlen(line) - 1] = '\0';
+      line[strlen(line) - 1] = '\0';
       state->board = realloc(state->board, (state->num_rows + 1) * sizeof(char*));
-      state->board[state->num_rows] = malloc(strlen(line));
+      state->board[state->num_rows] = malloc(strlen(line)+1);
       strcpy(state->board[state->num_rows], line);
-      state->num_rows++;}
+      state->num_rows++;
+      free(line);}
   fclose(fp);
   return state;
 }
