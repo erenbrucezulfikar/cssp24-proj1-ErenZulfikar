@@ -100,45 +100,106 @@ bool test_is_tail() {
   // TODO: Implement this function.
   char *tails = "wasd";
   char *nontails = "#WASDx^<v>* ";  
-  for(int i = 0; i<strlen(tails), i++){
+  for(int i = 0; i<strlen(tails); i++){
       if(!(is_tail(tails[i]))){
           return false;}
   }
-  for(int i = 0; i<strlen(nontails), i++){
+  for(int i = 0; i<strlen(nontails); i++){
       if(is_tail(nontails[i])){
-          return false;}
+          return false;}}
   return true;
 }
 
 bool test_is_head() {
   // TODO: Implement this function.
   char *heads = "WASDx";
-  char *
+  char *nonheads = "#wasd^<v>* ";
+  for (int i = 0; i<strlen(heads); i++){
+      if(!(is_head(heads[i]))){
+          return false;}
+  }
+  for (int i=0; i<strlen(nonheads); i++){
+      if(is_head(nonheads[i])){
+          return false;}}
   return true;
 }
 
 bool test_is_snake() {
   // TODO: Implement this function.
+  char* snakes = "wasd^<v>WASDx";
+  char* nonsnakes = " #*";
+  for (int i=0; i<strlen(snakes); i++){
+      if(!(is_snake(snakes[i]))){
+          return false;}
+  }
+  for (int i=0; i<strlen(nonsnakes); i++){
+      if(is_snake(nonsnakes[i])){
+          return false;}
+  }
   return true;
 }
 
 bool test_body_to_tail() {
   // TODO: Implement this function.
+  if(body_to_tail('^') != 'w'){
+      return false;}
+  if(body_to_tail('<') != 'a'){
+      return false;}
+  if(body_to_tail('v') != 's'){
+      return false;}
+  if(body_to_tail('>') != 'd'){
+      return false;}
   return true;
 }
 
 bool test_head_to_body() {
   // TODO: Implement this function.
+  if(head_to_body('W') != '^'){
+      return false;}
+  if(head_to_body('A') != '<'){
+      return false;}
+  if(head_to_body('S') != 'v'){
+      return false;}
+  if(head_to_body('D') != '>'){
+      return false;}
   return true;
 }
 
 bool test_get_next_row() {
   // TODO: Implement this function.
+  char* pos_push = "vsS";
+  char* neg_push = "^wW";
+  char* no_push = ">dD<aA";
+  unsigned int arbitrary_row = 7;
+  for(int i=0; i<strlen(pos_push); i++){
+      if(get_next_row(arbitrary_row, pos_push[i]) != 8){
+          return false;}
+      if(get_next_row(arbitrary_row, neg_push[i]) != 6){
+          return false;}
+  }
+  for (int i=0; i<strlen(no_push); i++){
+        if(get_next_row(arbitrary_row, no_push[i]) != arbitrary_row){
+                return false;}
+  }
+          
   return true;
 }
 
 bool test_get_next_col() {
   // TODO: Implement this function.
+  char* pos_push = ">dD";
+  char* neg_push = "<aA";
+  char* no_push = "vsS^wW";
+  unsigned int arbitrary_col = 7;
+  for(int i=0; i<strlen(pos_push); i++){
+    if(get_next_col(arbitrary_col, pos_push[i]) != 8){
+        return false;}
+    if(get_next_col(arbitrary_col, neg_push[i]) != 6){
+            return false;}
+    }
+  for (int i=0; i<strlen(no_push); i++){
+    if(get_next_col(arbitrary_col, no_push[i]) != arbitrary_col){
+        return false;}}
   return true;
 }
 
