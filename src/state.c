@@ -317,12 +317,12 @@ char *read_line(FILE *fp) {
     while ((c = fgetc(fp)) != EOF) {
         if (c == '\n') {
           space[i] = '\n';
-          space = realloc(space, (i + 1) * sizeof(char));
+          space = realloc(space, (i + 1));
           space[i + 1] = '\0';
           return space;
         }
         space[i++] = (char)c;
-        space = realloc(space, (i + 1) * sizeof(char)); 
+        space = realloc(space, (i + 1)); 
         if (space == NULL) {
             return NULL;
         }
