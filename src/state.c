@@ -287,6 +287,7 @@ void update_state(game_state_t *state, int (*add_food)(game_state_t *state)) {
 /* Task 5.1 */
 char *read_line(FILE *fp) {
   // TODO: Implement this function.
+  /*
   char* space = malloc(1000000 * sizeof(char));
   if (fgets(space, 1000000, fp) == NULL){
       free(space);
@@ -294,7 +295,41 @@ char *read_line(FILE *fp) {
   size_t len = strlen(space);
   space = (char*)realloc(space,(len+1));
   return space;
-}
+  
+  char* space = (char *) malloc(sizeof(char));
+  char c;
+  unsigned int i = 1;
+  while (fgets(space, 1, fp) != NULL) {
+    space = realloc(space, (i + 1) * sizeof(char));
+    i += 1;
+    if (i == 19) {
+      break;
+    }
+  }
+  return space;*/
+    char* space = (char*)malloc(1 * sizeof(char)); // Start with a buffer of size 1
+    if (space == NULL) {
+        return NULL;
+    }
+
+    int i = 0;
+    int c;
+    while ((c = fgetc(fp)) != EOF) {
+        if (c == '\n') {
+          space[i] = '\n';
+          space = realloc(space, (i + 1) * sizeof(char));
+          space[i + 1] = '\0';
+          return space;
+        }
+        space[i++] = (char)c;
+        space = realloc(space, (i + 1) * sizeof(char)); 
+        if (space == NULL) {
+            return NULL;
+        }
+    }
+        return NULL;
+  }
+
 
 /* Task 5.2 */
 game_state_t *load_board(FILE *fp) {
@@ -306,12 +341,14 @@ game_state_t *load_board(FILE *fp) {
   state->snakes = NULL;
   char* line;
   while((line = read_line(fp)) != NULL){
-      line[strlen(line) -1] = '\0';
+      line[strlen(line) - 1] = '\0';
       state->board = (char**)realloc(state->board, (state->num_rows + 1) * sizeof(char*));
-      state->board[state->num_rows] = (char*)malloc(strlen(line)+1);
+      state->board[state->num_rows] = (char*)malloc((strlen(line) + 1) * sizeof(char));
       strcpy(state->board[state->num_rows], line);
       state->num_rows++;
-      free(line);}
+      free(line);
+      }
+ 
   return state;
 }
 
