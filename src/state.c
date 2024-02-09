@@ -307,21 +307,22 @@ char *read_line(FILE *fp) {
     }
   }
   return space;*/
-    char* space = (char*)malloc(1 * sizeof(char)); // Start with a buffer of size 1
+    char* space = (char*) malloc(1 * sizeof(char)); // Start with a buffer of size 1
     if (space == NULL) {
         return NULL;
     }
 
     int i = 0;
     int c;
-    while ((c = fgetc(fp)) != EOF) {
-        if (c == '\n') {
+    char temp[1];
+    while (fgets(temp, 2, fp) != NULL) {
+        if (temp[0] == '\n') {
           space[i] = '\n';
           space = realloc(space, (i + 1));
           space[i + 1] = '\0';
           return space;
         }
-        space[i++] = (char)c;
+        space[i++] = (char)temp[0];
         space = realloc(space, (i + 1)); 
         if (space == NULL) {
             return NULL;
